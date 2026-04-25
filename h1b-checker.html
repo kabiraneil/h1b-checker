@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>H-1B Wage Level Checker — 2026 Weighted Lottery</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy: #0f2547;
+      --blue: #2563eb;
+      --blue-pale: #eff6ff;
+      --l1: #6b7280;
+      --l2: #2563eb;
+      --l3: #059669;
+      --l4: #7c3aed;
+      --warn: #dc2626;
+      --text: #111827;
+      --text2: #4b5563;
+      --muted: #9ca3af;
+      --border: #e5e7eb;
+      --bg: #f8fafc;
+      --white: #ffffff;
+      --r: 12px;
+      --r-sm: 8px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--navy);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header .brand { color: #fff; font-weight: 700; font-size: .9rem; letter-spacing: .02em; }
+    header .pill {
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.2);
+      color: rgba(255,255,255,.85);
+      font-size: .72rem;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    .page { max-width: 700px; margin: 0 auto; padding: 36px 16px 72px; }
+
+    .hero { text-align: center; margin-bottom: 28px; }
+    .hero h1 { font-size: 1.9rem; font-weight: 800; color: var(--navy); line-height: 1.2; margin-bottom: 8px; }
+    .hero p { color: var(--text2); font-size: .95rem; }
+
+    .explainer {
+      background: var(--blue-pale);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--r);
+      padding: 22px 24px;
+      margin-bottom: 24px;
+    }
+    .explainer h2 {
+      font-size: .75rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .08em; color: var(--blue); margin-bottom: 10px;
+    }
+    .explainer > p { font-size: .88rem; color: var(--text2); line-height: 1.65; margin-bottom: 18px; }
+
+    .level-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 480px) { .level-grid { grid-template-columns: repeat(2, 1fr); } }
+    .lp { border-radius: var(--r-sm); padding: 12px 8px; text-align: center; }
+    .lp .lname { font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .8; display: block; }
+    .lp .lnum  { font-size: 1.6rem; font-weight: 900; line-height: 1.1; display: block; }
+    .lp .llabel { font-size: .65rem; opacity: .65; display: block; }
+    .lp1 { background: #f3f4f6; color: var(--l1); }
+    .lp2 { background: #dbeafe; color: var(--l2); }
+    .lp3 { background: #d1fae5; color: var(--l3); }
+    .lp4 { background: #ede9fe; color: var(--l4); }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 28px 32px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06), 0 2px 8px rgba(0,0,0,.04);
+    }
+    @media (max-width: 520px) { .card { padding: 20px 18px; } }
+    .card > h2 { font-size: 1.1rem; font-weight: 700; color: var(--navy); margin-bottom: 22px; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 14px; }
+    @media (max-width: 500px) { .form-row { grid-template-columns: 1fr; } }
+
+    .field label {
+      display: block; font-size: .75rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .06em; color: var(--text2); margin-bottom: 5px;
+    }
+    .field select, .field input {
+      width: 100%; padding: 9px 12px; font-size: .93rem;
+      border: 1.5px solid var(--border); border-radius: var(--r-sm);
+      background: var(--white); color: var(--text); outline: none;
+      transition: border-color .15s, box-shadow .15s;
+      -webkit-appearance: none; appearance: none;
+    }
+    .field select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 10px center; padding-right: 32px;
+    }
+    .field select:focus, .field input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+    }
+    .salary-wrap { position: relative; }
+    .salary-wrap .prefix { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: .93rem; pointer-events: none; }
+    .salary-wrap input { padding-left: 22px; }
+    .salary-field { margin-bottom: 18px; }
+
+    .btn {
+      width: 100%; padding: 12px; background: var(--navy); color: white;
+      font-size: .93rem; font-weight: 700; letter-spacing: .02em;
+      border: none; border-radius: var(--r-sm); cursor: pointer; transition: background .15s;
+    }
+    .btn:hover { background: #1e3a6e; }
+
+    .result { display: none; margin-top: 26px; }
+    .result.show { display: block; }
+    .result hr { border: none; border-top: 1px solid var(--border); margin-bottom: 22px; }
+
+    .res-header { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+    .badge-circle {
+      width: 68px; height: 68px; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .badge-circle .bl { font-size: .55rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; opacity: .7; }
+    .badge-circle .bn { font-size: 1.5rem; font-weight: 900; line-height: 1; }
+    .bl0 { background: #fee2e2; color: var(--warn); }
+    .bl1 { background: #f3f4f6; color: var(--l1); }
+    .bl2 { background: #dbeafe; color: var(--l2); }
+    .bl3 { background: #d1fae5; color: var(--l3); }
+    .bl4 { background: #ede9fe; color: var(--l4); }
+
+    .res-info h3 { font-size: 1.1rem; font-weight: 700; }
+    .res-info p { font-size: .85rem; color: var(--text2); margin-top: 2px; }
+
+    .entries-box {
+      display: flex; align-items: center; gap: 12px;
+      padding: 13px 15px; border-radius: var(--r-sm); margin-bottom: 14px;
+    }
+    .dots { display: flex; gap: 5px; }
+    .dot { width: 13px; height: 13px; border-radius: 50%; }
+    .dot.dim { opacity: .18; }
+    .entries-txt { font-size: .88rem; }
+    .entries-txt strong { font-weight: 700; }
+
+    .callout { border-radius: var(--r-sm); padding: 13px 15px; margin-bottom: 14px; }
+    .callout .ct { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 3px; }
+    .callout .ca { font-size: 1.05rem; font-weight: 800; }
+    .callout .cs { font-size: .82rem; margin-top: 3px; }
+    .callout-gap { background: #fffbeb; border: 1px solid #fde68a; }
+    .callout-gap .ct, .callout-gap .ca, .callout-gap .cs { color: #92400e; }
+    .callout-max { background: #f0fdf4; border: 1px solid #bbf7d0; }
+    .callout-max .ct, .callout-max .ca, .callout-max .cs { color: #166534; }
+    .callout-below { background: #fef2f2; border: 1px solid #fecaca; padding: 14px 15px; border-radius: var(--r-sm); margin-bottom: 14px; }
+    .callout-below p { font-size: .88rem; color: var(--warn); font-weight: 600; line-height: 1.6; }
+
+    .scale-wrap { margin-bottom: 16px; }
+    .scale-lbl { font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 8px; }
+
+    .wage-tbl { margin-top: 4px; }
+    .wage-tbl .tbl-lbl { font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 8px; }
+    .wage-tbl table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+    .wage-tbl th { text-align: left; padding: 6px 10px; font-size: .73rem; font-weight: 600; color: var(--text2); background: var(--bg); border-bottom: 1px solid var(--border); }
+    .wage-tbl td { padding: 8px 10px; border-bottom: 1px solid var(--border); color: var(--text); }
+    .wage-tbl tr.active td { font-weight: 700; }
+    .wage-tbl tr.active td:first-child { border-left: 3px solid; padding-left: 7px; }
+    .wage-tbl tr.l1.active td:first-child { border-color: var(--l1); }
+    .wage-tbl tr.l2.active td:first-child { border-color: var(--l2); }
+    .wage-tbl tr.l3.active td:first-child { border-color: var(--l3); }
+    .wage-tbl tr.l4.active td:first-child { border-color: var(--l4); }
+
+    footer {
+      max-width: 700px; margin: 0 auto; padding: 0 16px 40px;
+      font-size: .73rem; color: var(--muted); line-height: 1.65; text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="brand">H-1B Wage Level Checker</span>
+  <span class="pill">Rule effective Feb 27, 2026</span>
+</header>
+
+<div class="page">
+
+  <div class="hero">
+    <h1>How Many Lottery Entries Do You Get?</h1>
+    <p>Check your DOL wage level and weighted lottery odds under the new USCIS selection rule.</p>
+  </div>
+
+  <div class="explainer">
+    <h2>How the Weighted Lottery Works</h2>
+    <p>
+      Starting <strong>February 27, 2026</strong>, USCIS runs a <strong>wage-weighted H-1B lottery</strong>.
+      Rather than each registration having an equal chance, each petition receives lottery "entries" based on the
+      DOL prevailing wage level of the offered position. Higher wage levels earn more entries —
+      directly multiplying your probability of selection. An employer offering a Level IV salary gives you
+      <em>four times the selection odds</em> of a Level I offer.
+    </p>
+    <div class="level-grid">
+      <div class="lp lp1"><span class="lname">Level I</span><span class="lnum">1×</span><span class="llabel">entry</span></div>
+      <div class="lp lp2"><span class="lname">Level II</span><span class="lnum">2×</span><span class="llabel">entries</span></div>
+      <div class="lp lp3"><span class="lname">Level III</span><span class="lnum">3×</span><span class="llabel">entries</span></div>
+      <div class="lp lp4"><span class="lname">Level IV</span><span class="lnum">4×</span><span class="llabel">entries</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Find Your Wage Level</h2>
+
+    <div class="form-row">
+      <div class="field">
+        <label for="role">Job Role</label>
+        <select id="role">
+          <option value="">Select a role…</option>
+          <option>Software Engineer</option>
+          <option>Data Scientist</option>
+          <option>Product Manager</option>
+          <option>ML Engineer</option>
+          <option>Solutions Architect</option>
+          <option>Business Analyst</option>
+          <option>Data Analyst</option>
+          <option>Management Consultant</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="metro">Metro Area</label>
+        <select id="metro">
+          <option value="">Select a metro…</option>
+          <option>San Francisco</option>
+          <option>Seattle</option>
+          <option>New York City</option>
+          <option>Austin</option>
+          <option>Boston</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field salary-field">
+      <label for="salary">Annual Salary (USD)</label>
+      <div class="salary-wrap">
+        <span class="prefix">$</span>
+        <input type="number" id="salary" placeholder="e.g. 145000" min="0" step="1000">
+      </div>
+    </div>
+
+    <button class="btn" onclick="check()">Check My Wage Level →</button>
+
+    <div class="result" id="result">
+      <hr>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <strong>Important:</strong> Wage thresholds shown are illustrative estimates based on DOL OES survey data — not certified prevailing wages.
+  Always verify against official DOL Foreign Labor Certification (FLC) Data Center figures before making employment or legal decisions.
+  This tool is for informational purposes only and does not constitute legal advice.
+</footer>
+
+<script>
+  const ROMAN = ['', 'I', 'II', 'III', 'IV'];
+  const LEVEL_COLOR = ['', '#6b7280', '#2563eb', '#059669', '#7c3aed'];
+  const BADGE_CLS   = ['bl0', 'bl1', 'bl2', 'bl3', 'bl4'];
+  const BOX_BG      = ['', '#f9fafb', '#eff6ff', '#f0fdf4', '#f5f3ff'];
+  const BAR_COLORS  = ['#e5e7eb', '#d1d5db', '#93c5fd', '#6ee7b7', '#c4b5fd'];
+
+  // [Level I min, Level II min, Level III min, Level IV min] — illustrative OES-based estimates
+  const WAGES = {
+    'Software Engineer': {
+      'San Francisco': [130000, 166000, 205000, 248000],
+      'Seattle':       [118000, 152000, 188000, 225000],
+      'New York City': [114000, 147000, 182000, 218000],
+      'Austin':        [ 97000, 124000, 153000, 183000],
+      'Boston':        [108000, 139000, 172000, 206000],
+    },
+    'Data Scientist': {
+      'San Francisco': [135000, 172000, 213000, 256000],
+      'Seattle':       [122000, 157000, 195000, 234000],
+      'New York City': [119000, 154000, 191000, 229000],
+      'Austin':        [100000, 129000, 160000, 192000],
+      'Boston':        [112000, 145000, 180000, 215000],
+    },
+    'Product Manager': {
+      'San Francisco': [145000, 184000, 226000, 272000],
+      'Seattle':       [131000, 166000, 204000, 244000],
+      'New York City': [128000, 163000, 200000, 240000],
+      'Austin':        [108000, 138000, 170000, 203000],
+      'Boston':        [120000, 153000, 188000, 225000],
+    },
+    'ML Engineer': {
+      'San Francisco': [138000, 177000, 219000, 263000],
+      'Seattle':       [125000, 161000, 199000, 239000],
+      'New York City': [122000, 157000, 195000, 234000],
+      'Austin':        [103000, 133000, 165000, 198000],
+      'Boston':        [114000, 147000, 182000, 218000],
+    },
+    'Solutions Architect': {
+      'San Francisco': [133000, 171000, 212000, 255000],
+      'Seattle':       [121000, 156000, 194000, 232000],
+      'New York City': [118000, 153000, 190000, 228000],
+      'Austin':        [101000, 130000, 162000, 194000],
+      'Boston':        [111000, 143000, 178000, 213000],
+    },
+    'Business Analyst': {
+      'San Francisco': [ 95000, 121000, 149000, 179000],
+      'Seattle':       [ 87000, 111000, 137000, 164000],
+      'New York City': [ 88000, 113000, 140000, 167000],
+      'Austin':        [ 75000,  96000, 118000, 142000],
+      'Boston':        [ 83000, 106000, 131000, 157000],
+    },
+    'Data Analyst': {
+      'San Francisco': [ 90000, 115000, 142000, 171000],
+      'Seattle':       [ 82000, 105000, 130000, 156000],
+      'New York City': [ 84000, 108000, 133000, 160000],
+      'Austin':        [ 71000,  91000, 113000, 135000],
+      'Boston':        [ 79000, 101000, 125000, 150000],
+    },
+    'Management Consultant': {
+      'San Francisco': [105000, 136000, 170000, 207000],
+      'Seattle':       [ 96000, 124000, 155000, 188000],
+      'New York City': [102000, 132000, 165000, 201000],
+      'Austin':        [ 85000, 110000, 137000, 166000],
+      'Boston':        [ 96000, 124000, 154000, 187000],
+    },
+  };
+
+  function fmt(n) {
+    return '$' + Math.round(n).toLocaleString('en-US');
+  }
+
+  function getLevel(salary, t) {
+    if (salary >= t[3]) return 4;
+    if (salary >= t[2]) return 3;
+    if (salary >= t[1]) return 2;
+    if (salary >= t[0]) return 1;
+    return 0;
+  }
+
+  function check() {
+    const role   = document.getElementById('role').value;
+    const metro  = document.getElementById('metro').value;
+    const salary = parseFloat(document.getElementById('salary').value);
+    const el     = document.getElementById('result');
+
+    if (!role || !metro || isNaN(salary) || salary <= 0) {
+      alert('Please fill in all three fields.');
+      return;
+    }
+
+    const t     = WAGES[role][metro];
+    const level = getLevel(salary, t);
+
+    el.innerHTML = '<hr>' + renderResult(role, metro, salary, level, t);
+    el.classList.add('show');
+    requestAnimationFrame(() => el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+  }
+
+  function renderResult(role, metro, salary, level, t) {
+    if (level === 0) {
+      const gap = t[0] - salary;
+      return `
+        <div class="callout-below">
+          <p>⚠ Your salary of ${fmt(salary)} falls below the Level I prevailing wage of <strong>${fmt(t[0])}</strong>
+          for <strong>${role}</strong> in <strong>${metro}</strong>.<br>
+          H-1B petitions must meet at least the Level I wage. You need <strong>+${fmt(gap)}/yr</strong> to qualify.</p>
+        </div>
+        ${renderTable(t, 0)}
+      `;
+    }
+
+    const color   = LEVEL_COLOR[level];
+    const entries = level; // Level N = N entries
+
+    const dots = Array.from({length: 4}, (_, i) =>
+      `<div class="dot ${i < entries ? '' : 'dim'}" style="background:${color}"></div>`
+    ).join('');
+
+    let callout;
+    if (level < 4) {
+      const gap  = t[level] - salary;
+      const next = level + 1;
+      callout = `
+        <div class="callout callout-gap">
+          <div class="ct">Gap to Level ${ROMAN[next]}</div>
+          <div class="ca">+${fmt(gap)}/yr → ${fmt(t[level])}</div>
+          <div class="cs">At Level ${ROMAN[next]} you'd have ${next} lottery ${next === 1 ? 'entry' : 'entries'} — 1 more than you have now.</div>
+        </div>`;
+    } else {
+      callout = `
+        <div class="callout callout-max">
+          <div class="ct">Maximum Advantage</div>
+          <div class="ca">Level IV — 4 lottery entries</div>
+          <div class="cs">Your registration counts <strong>4× more often</strong> than a Level I applicant's in the selection pool.</div>
+        </div>`;
+    }
+
+    return `
+      <div class="res-header">
+        <div class="badge-circle ${BADGE_CLS[level]}">
+          <span class="bl">Level</span>
+          <span class="bn">${ROMAN[level]}</span>
+        </div>
+        <div class="res-info">
+          <h3>DOL Wage Level ${ROMAN[level]}</h3>
+          <p>${role} · ${metro} · ${fmt(salary)}/yr</p>
+        </div>
+      </div>
+
+      <div class="entries-box" style="background:${BOX_BG[level]}">
+        <div class="dots">${dots}</div>
+        <div class="entries-txt" style="color:${color}">
+          <strong>${entries} lottery ${entries === 1 ? 'entry' : 'entries'}</strong> —
+          your registration is weighted ${entries}× in the selection pool
+        </div>
+      </div>
+
+      ${callout}
+      ${renderScale(salary, t)}
+      ${renderTable(t, level)}
+    `;
+  }
+
+  function renderScale(salary, t) {
+    const lo  = t[0] * 0.88;
+    const hi  = t[3] * 1.14;
+    const rng = hi - lo;
+
+    const widths = [
+      (t[0] - lo)        / rng * 100,
+      (t[1] - t[0])      / rng * 100,
+      (t[2] - t[1])      / rng * 100,
+      (t[3] - t[2])      / rng * 100,
+      (hi   - t[3])      / rng * 100,
+    ];
+
+    const segs = widths.map((w, i) =>
+      `<div style="width:${w}%;height:100%;background:${BAR_COLORS[i]};flex-shrink:0"></div>`
+    ).join('');
+
+    const markerPct = Math.min(Math.max((salary - lo) / rng * 100, 1), 99);
+
+    const threshLabels = t.map((v, i) => {
+      const lp = Math.min(Math.max((v - lo) / rng * 100, 3), 96);
+      return `
+        <div style="position:absolute;left:${lp}%;transform:translateX(-50%);text-align:center;font-size:.62rem;color:#9ca3af;line-height:1.3">
+          <div style="font-weight:700">${ROMAN[i + 1]}</div>
+          <div>${fmt(v)}</div>
+        </div>`;
+    }).join('');
+
+    return `
+      <div class="scale-wrap">
+        <div class="scale-lbl">Salary position on wage scale</div>
+        <div style="position:relative;padding-top:28px">
+          <div style="position:absolute;left:${markerPct}%;top:0;transform:translateX(-50%);text-align:center;z-index:5">
+            <div style="background:#1f2937;color:#fff;font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:4px;white-space:nowrap">${fmt(salary)}</div>
+            <div style="width:2px;height:10px;background:#1f2937;margin:2px auto 0"></div>
+          </div>
+          <div style="display:flex;height:12px;border-radius:6px;overflow:hidden">${segs}</div>
+        </div>
+        <div style="position:relative;height:36px;margin-top:4px">${threshLabels}</div>
+      </div>
+    `;
+  }
+
+  function renderTable(t, activeLevel) {
+    const rows = t.map((lo, i) => {
+      const lvl = i + 1;
+      const hi  = i < 3 ? t[i + 1] : null;
+      const range = hi ? `${fmt(lo)} – ${fmt(hi - 1)}` : `${fmt(lo)}+`;
+      const cls = lvl === activeLevel ? `active l${lvl}` : '';
+      return `<tr class="${cls}">
+        <td>Level ${ROMAN[lvl]}</td>
+        <td>${range}</td>
+        <td>${lvl} ${lvl === 1 ? 'entry' : 'entries'}</td>
+      </tr>`;
+    }).join('');
+
+    return `
+      <div class="wage-tbl">
+        <div class="tbl-lbl">Prevailing wage thresholds — illustrative estimates</div>
+        <table>
+          <thead><tr><th>Level</th><th>Salary Range</th><th>Lottery Entries</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  document.getElementById('salary').addEventListener('keydown', e => {
+    if (e.key === 'Enter') check();
+  });
+</script>
+
+</body>
+</html>
